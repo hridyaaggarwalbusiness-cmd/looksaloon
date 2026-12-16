@@ -1,45 +1,111 @@
-import { useCallback, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
-import './App.css'
-import Navbar from './components/Navbar'
-import Footer from './components/Footer'
-import QuickActions from './components/QuickActions'
-import CustomCursor from './components/CustomCursor'
-import IntroReveal from './components/IntroReveal'
+import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom'
 import Home from './pages/Home'
 import ServiceDetail from './pages/ServiceDetail'
+import { useSettings } from './hooks/useSettings'
+import { useServices } from './hooks/useServices'
+import { useContent } from './hooks/useContent'
+import { Heart, Book, Brand } from './components/SalonUI'
+import QuickActions from './components/QuickActions'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-
-  useEffect(() => {
-    if (pathname !== '/') window.scrollTo(0, 0)
-  }, [pathname])
-
-  return null
+const links = {
+  home: 'Home',
+  services: 'Services',
+  looks: 'Looks',
+  gallery: 'Gallery',
+  about: 'About',
+  testimonials: 'Reviews',
+  faq: 'FAQ',
+  contact: 'Contact',
 }
-
-function App() {
-  const [introDone, setIntroDone] = useState(false)
-  const handleIntroDone = useCallback(() => setIntroDone(true), [])
-
+function Studio() {
+  const settings = useSettings(),
+    { services } = useServices(),
+    content = useContent()
+  const [menu, setMenu] = useState(false)
+  const [saved, setSaved] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('looks.saved')) || []
+    } catch {
+      return []
+    }
+  })
+  function toggle(id) {
+    const next = saved.includes(id) ? saved.filter((v) => v !== id) : [...saved, id]
+    setSaved(next)
+    try {
+      localStorage.setItem('looks.saved', JSON.stringify(next))
+    } catch {
+      /* Private browsing */
+    }
+  }
+  const location = useLocation()
+  useEffect(() => {
+    setMenu(false)
+    const id = location.hash.slice(1)
+    if (!id) window.scrollTo({ top: 0, behavior: 'instant' })
+    else document.getElementById(id)?.scrollIntoView()
+  }, [location])
+  useEffect(() => {
+    const close = (e) => {
+      if (e.key === 'Escape') setMenu(false)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
+  const data = { settings, services, content, saved, toggle }
   return (
-    <BrowserRouter>
-      <IntroReveal onDone={handleIntroDone} />
-      <div className="grain" aria-hidden="true" />
-      <CustomCursor />
-      <Navbar />
-      <ScrollToTop />
-      <main id="main" className={introDone ? 'is-revealed' : ''}>
+    <>
+      <header>
+        <div className="bar">
+          <Brand />
+          <nav id="navigation" className={menu ? 'open' : ''}>
+            {Object.entries(links).map(([id, title]) => (
+              <Link key={id} onClick={() => setMenu(false)} to={'/#' + id}>
+                {title}
+              </Link>
+            ))}
+          </nav>
+          <Book />
+          <Link className="favorites" aria-label={'Saved services, ' + saved.length} to="/#saved">
+            <Heart active={!!saved.length} />
+            {saved.length > 0 && <sup>{saved.length}</sup>}
+          </Link>
+          <button
+            className="burger"
+            aria-label="Toggle navigation"
+            aria-controls="navigation"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? '×' : '☰'}
+          </button>
+        </div>
+      </header>
+      <main id="main" onClick={() => setMenu(false)}>
         <Routes>
-          <Route path="/" element={<Home revealed={introDone} />} />
-          <Route path="/services/:id" element={<ServiceDetail />} />
+          <Route path="/" element={<Home {...data} />} />
+          <Route path="/services/:id" element={<ServiceDetail {...data} />} />
+          <Route path="*" element={<ServiceDetail {...data} />} />
         </Routes>
       </main>
-      <Footer />
+      <footer>
+        <Brand />
+        <div>
+          {settings.address}
+          <br />
+          <a href={'tel:' + settings.phone}>{settings.phone}</a>
+        </div>
+        <Link to="/#home">Back to top ↑</Link>
+      </footer>
       <QuickActions />
+    </>
+  )
+}
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Studio />
     </BrowserRouter>
   )
 }
-
-export default App

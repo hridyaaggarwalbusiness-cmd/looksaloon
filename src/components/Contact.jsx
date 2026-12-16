@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
-import Reveal from './Reveal'
+
 import { db } from '../firebase'
 import { useSettings } from '../hooks/useSettings'
 import { useServices } from '../hooks/useServices'
@@ -15,13 +15,21 @@ function Contact() {
   const [selectedService, setSelectedService] = useState('')
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(BOOKING_SERVICE_STORAGE_KEY)
+    let stored
+    try {
+      stored = sessionStorage.getItem(BOOKING_SERVICE_STORAGE_KEY)
+    } catch {
+      /* Storage disabled */
+    }
     if (stored) {
       setSelectedService(stored)
       sessionStorage.removeItem(BOOKING_SERVICE_STORAGE_KEY)
     }
 
-    const handleServiceChange = (event) => setSelectedService(event.detail || '')
+    const handleServiceChange = (event) => {
+      setSubmitted(false)
+      setSelectedService(event.detail || '')
+    }
     window.addEventListener(BOOKING_SERVICE_EVENT, handleServiceChange)
     return () => window.removeEventListener(BOOKING_SERVICE_EVENT, handleServiceChange)
   }, [])
@@ -44,7 +52,7 @@ function Contact() {
     }
 
     if (!db) {
-      setSubmitted(true)
+      setError('Online booking is unavailable. Please call or WhatsApp the salon.')
       return
     }
 
@@ -64,21 +72,24 @@ function Contact() {
   return (
     <section id="contact" className="section contact">
       <div className="container contact-inner">
-        <Reveal className="contact-info" as="div">
+        <div className="contact-info">
           <p className="eyebrow">
             <span className="eyebrow-line" /> Get In Touch
           </p>
           <h2 className="section-title">Reserve your chair today.</h2>
           <p className="section-sub">
-            Tell us what you have in mind and our front desk will confirm your slot
-            within the day.
+            Tell us what you have in mind and our front desk will confirm your slot within the day.
           </p>
 
           <ul className="contact-list">
             <li>
               <span className="contact-list-icon">
                 <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" stroke="currentColor" strokeWidth="1.5" />
+                  <path
+                    d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  />
                   <circle cx="12" cy="9.5" r="2.4" stroke="currentColor" strokeWidth="1.5" />
                 </svg>
               </span>
@@ -90,7 +101,12 @@ function Contact() {
             <li>
               <span className="contact-list-icon">
                 <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M4 5c0 8.3 6.7 15 15 15l3-3-4.5-4.5-2 2A11 11 0 0 1 9.5 9.5l2-2L7 3 4 5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                  <path
+                    d="M4 5c0 8.3 6.7 15 15 15l3-3-4.5-4.5-2 2A11 11 0 0 1 9.5 9.5l2-2L7 3 4 5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
               <div>
@@ -127,12 +143,12 @@ function Contact() {
           <div className="contact-socials">
             {settings.instagram && (
               <a href={settings.instagram} aria-label="Instagram" target="_blank" rel="noreferrer">
-                IG
+                Instagram
               </a>
             )}
             {settings.facebook && (
               <a href={settings.facebook} aria-label="Facebook" target="_blank" rel="noreferrer">
-                FB
+                Facebook
               </a>
             )}
             <a
@@ -141,7 +157,7 @@ function Contact() {
               target="_blank"
               rel="noreferrer"
             >
-              WA
+              WhatsApp
             </a>
           </div>
 
@@ -153,14 +169,20 @@ function Contact() {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
-        </Reveal>
+        </div>
 
-        <Reveal className="contact-form-wrap" delay={120}>
+        <div className="contact-form-wrap">
           {submitted ? (
             <div className="contact-success">
               <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M8 12.5l2.5 2.5L16 9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M8 12.5l2.5 2.5L16 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               <h3>Request received!</h3>
               <p>Thank you for reaching out. Our team will confirm your appointment shortly.</p>
@@ -210,19 +232,27 @@ function Contact() {
               </label>
               <label>
                 <span>Preferred Date</span>
-                <input type="date" name="date" min={new Date().toISOString().split('T')[0]} />
+                <input
+                  type="date"
+                  name="date"
+                  min={new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })}
+                />
               </label>
               <label>
                 <span>Message (optional)</span>
                 <textarea name="message" rows="3" placeholder="Anything we should know before your visit?" />
               </label>
-              {error && <p className="form-error">{error}</p>}
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
               <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitting}>
                 {submitting ? 'Sending…' : 'Request Appointment'}
               </button>
             </form>
           )}
-        </Reveal>
+        </div>
       </div>
     </section>
   )

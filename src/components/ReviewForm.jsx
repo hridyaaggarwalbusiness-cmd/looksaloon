@@ -28,6 +28,7 @@ function ReviewForm() {
   const [open, setOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(false)
   const [rating, setRating] = useState(5)
 
   const handleSubmit = async (event) => {
@@ -45,16 +46,19 @@ function ReviewForm() {
     }
 
     if (!db) {
-      setSubmitted(true)
+      setError(true)
       return
     }
 
+    setError(false)
     setSubmitting(true)
     try {
       await addDoc(collection(db, 'reviewSubmissions'), submission)
       setSubmitted(true)
       form.reset()
       setRating(5)
+    } catch {
+      setError(true)
     } finally {
       setSubmitting(false)
     }
@@ -94,6 +98,7 @@ function ReviewForm() {
             <span>Your Review</span>
             <textarea name="quote" rows="3" placeholder="Tell us about your visit…" required />
           </label>
+          {error && <p role="alert">Review could not be sent. Please try again later.</p>}
           <div className="review-form-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
               Cancel
