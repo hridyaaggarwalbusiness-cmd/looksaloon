@@ -1,4 +1,4 @@
-const CACHE_NAME = 'looks-saloon-v1'
+const CACHE_NAME = 'aurelle-v2'
 const OFFLINE_URL = '/index.html'
 
 self.addEventListener('install', (event) => {
@@ -8,15 +8,20 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
-    ),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))),
   )
   self.clients.claim()
 })
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return
+  if (
+    event.request.method !== 'GET' ||
+    event.request.destination === 'video' ||
+    event.request.headers.has('range')
+  )
+    return
 
   event.respondWith(
     fetch(event.request).catch(() =>

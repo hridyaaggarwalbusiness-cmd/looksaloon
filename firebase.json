@@ -3,7 +3,7 @@
     {
       "target": "main",
       "public": "dist",
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "look/*.webp", "look/*.mp4"],
       "rewrites": [
         {
           "source": "**",
@@ -14,6 +14,10 @@
         {
           "source": "**",
           "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
+        },
+        {
+          "source": "/aurelle/**",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
         },
         {
           "source": "/assets/**",

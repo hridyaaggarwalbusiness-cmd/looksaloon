@@ -74,11 +74,13 @@ function Contact() {
       <div className="container contact-inner">
         <div className="contact-info">
           <p className="eyebrow">
-            <span className="eyebrow-line" /> Get In Touch
+            <span className="eyebrow-line" /> Hanumangarh
           </p>
-          <h2 className="section-title">Book your visit.</h2>
+          <h2 className="section-title">
+            Book <em>your visit</em>
+          </h2>
           <p className="section-sub">
-            Tell us what you have in mind and our front desk will confirm your slot within the day.
+            Choose a service and a date. We’ll contact you to confirm your appointment.
           </p>
 
           <ul className="contact-list">
@@ -114,18 +116,28 @@ function Contact() {
                 <a href={`tel:${settings.phone}`}>{settings.phone}</a>
               </div>
             </li>
-            <li>
-              <span className="contact-list-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" strokeWidth="1.5" />
-                  <path d="M4 6.5l8 6 8-6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <div>
-                <strong>Email</strong>
-                <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </div>
-            </li>
+            {settings.email && (
+              <li>
+                <span className="contact-list-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect
+                      x="3.5"
+                      y="5"
+                      width="17"
+                      height="14"
+                      rx="2"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <path d="M4 6.5l8 6 8-6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Email</strong>
+                  <a href={`mailto:${settings.email}`}>{settings.email}</a>
+                </div>
+              </li>
+            )}
             <li>
               <span className="contact-list-icon">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -162,6 +174,14 @@ function Contact() {
           </div>
 
           <div className="contact-map">
+            <a
+              className="under"
+              target="_blank"
+              rel="noreferrer"
+              href="https://www.google.com/maps?q=29.619166666667,74.289380555556"
+            >
+              Get directions ↗
+            </a>
             <iframe
               title="Aurélle location map"
               src="https://www.google.com/maps?q=29.619166666667,74.289380555556&z=16&output=embed"
@@ -192,6 +212,7 @@ function Contact() {
             </div>
           ) : (
             <form className="contact-form" onSubmit={handleSubmit}>
+              <h3>Appointment request</h3>
               <div className="form-row">
                 <label>
                   <span>Full Name</span>

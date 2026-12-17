@@ -7,15 +7,17 @@ import { DEFAULT_CONTENT } from '../content'
 // {title, description, imageUrl} object. Normalize those into the current
 // { items: [...] } shape so previously-saved data keeps rendering.
 function normalizeShowcase(rawShowcase) {
-  return rawShowcase.map((section) => (Array.isArray(section.items) ? section : { items: [section] }))
+  return rawShowcase.map((section) => ({
+    items: (Array.isArray(section.items) ? section.items : [section]).map(studioCopy),
+  }))
 }
 
-function studioCopy(section) {
+export function studioCopy(section) {
   return Object.fromEntries(
     Object.entries(section ?? {}).map(([key, value]) => [
       key,
       typeof value === 'string' && !value.startsWith('http')
-        ? value.replace(/\bLooks Salo{1,2}n\b/gi, 'Aurélle Hair & Beauty')
+        ? value.replace(/\b(?:Looks?|Lux)[ -]*Salo{1,2}n\b/gi, 'Aurélle Hair & Beauty')
         : value,
     ]),
   )

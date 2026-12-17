@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore'
+import { studioCopy } from './useContent'
 import { db } from '../firebase'
 
 export const DEFAULT_TESTIMONIALS = [
@@ -48,7 +49,7 @@ export function useTestimonials() {
           setTestimonials(DEFAULT_TESTIMONIALS)
           return
         }
-        setTestimonials(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        setTestimonials(snap.docs.map((d) => ({ id: d.id, ...studioCopy(d.data()) })))
       },
       () => {
         setTestimonials(DEFAULT_TESTIMONIALS)

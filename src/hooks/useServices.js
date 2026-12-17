@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore'
+import { studioCopy } from './useContent'
 import { db } from '../firebase'
 
 export const DEFAULT_SERVICES = [
@@ -21,7 +22,7 @@ export const DEFAULT_SERVICES = [
   {
     id: 'default-facial',
     icon: 'sparkle',
-    name: 'Luxe Facials & Skin Therapy',
+    name: 'Signature Facials & Skin Therapy',
     price: 'From ₹1,499',
     description: 'Deep-cleansing, brightening, and anti-aging facials for every skin type.',
   },
@@ -65,7 +66,7 @@ export function useServices() {
           setUsingDefaults(true)
           return
         }
-        setServices(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+        setServices(snap.docs.map((d) => ({ id: d.id, ...studioCopy(d.data()) })))
         setUsingDefaults(false)
       },
       () => {

@@ -92,17 +92,18 @@ export function useSwipe(move) {
     },
   }
 }
-export const treatment = (i) => '/look/treatment' + i + '.webp'
+const images = {
+  scissors: 'layers',
+  color: 'honey',
+  sparkle: 'facial',
+  hand: 'nails',
+  crown: 'bride',
+  leaf: 'spa',
+}
 export function ServicePhoto({ service }) {
-  const fallback = treatment(
-    Math.max(0, ['scissors', 'color', 'sparkle', 'hand', 'crown', 'leaf'].indexOf(service.icon)),
-  )
   return (
     <img
-      src={service.imageUrl || fallback}
-      onError={(e) => {
-        if (!e.target.src.endsWith(fallback)) e.target.src = fallback
-      }}
+      src={'/aurelle/' + (images[service.icon] || 'blowout') + '.webp'}
       alt={service.name}
       loading="lazy"
     />

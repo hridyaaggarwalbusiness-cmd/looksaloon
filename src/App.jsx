@@ -90,18 +90,28 @@ function Studio() {
         </Routes>
       </main>
       <footer>
-        <Brand />
-        <div>
-          {settings.hours}
-          <br />
-          {settings.address}
-          <br />
-          <a href={'tel:' + settings.phone}>{settings.phone}</a>
+        <div className="footer-row">
+          <Brand />
+          <div>
+            {settings.address}
+            <br />
+            {settings.hours}
+            <br />
+            <a href={'tel:' + settings.phone}>{settings.phone}</a>
+          </div>
+          <div className="footer-links">
+            {Object.entries(links)
+              .slice(1)
+              .map(([id, title]) => (
+                <Link key={id} to={'/#' + id}>
+                  {title}
+                </Link>
+              ))}
+            <Link to="/#home">Back to top ↑</Link>
+          </div>
         </div>
-        <div className="footer-links">
-          <Link to="/#services">Services</Link>
-          <Link to="/#contact">Book a visit</Link>
-          <Link to="/#home">Back to top ↑</Link>
+        <div className="signature" aria-hidden="true">
+          Aurélle
         </div>
       </footer>
       <QuickActions />

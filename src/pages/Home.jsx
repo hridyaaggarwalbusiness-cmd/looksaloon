@@ -1,113 +1,103 @@
 import { useEffect, useRef, useState } from 'react'
-import Hero, { Portrait } from '../components/Hero'
+import Hero from '../components/Hero'
 import Services from '../components/Services'
 import Contact from '../components/Contact'
 import ReviewForm from '../components/ReviewForm'
-import { Arrow, Book, Dots, treatment, useSwipe } from '../components/SalonUI'
-import { usePhotos } from '../hooks/usePhotos'
+import { Arrow, Book, Dots, useSwipe } from '../components/SalonUI'
 import { useTestimonials } from '../hooks/useTestimonials'
-import { DEFAULT_PHOTOS } from '../photos'
-import { DEFAULT_CONTENT } from '../content'
 
 const looks = [
-  ['Silk blowout', 'Soft layers with a polished finish.', 0, 'scissors'],
-  ['Caramel waves', 'Hand-painted highlights with a warm glow.', 2, 'color'],
-  ['Sculpted bun', 'A low, softly pinned knot for your occasion.', 4, 'crown'],
+  ['The silk blowout', 'layers', 'Soft layers, brushed out for a full, glossy finish.', 'scissors'],
+  ['Honey ribbons', 'honey', 'Warm, hand-painted colour through loose waves.', 'color'],
+  ['The French bob', 'bob', 'A soft fringe with a clean line at the jaw.', 'scissors'],
+  ['Jasmine knot', 'bride', 'A low bridal knot with a scattering of flowers.', 'crown'],
 ]
 function Looks({ services }) {
-  const [index, choose] = useState(1)
+  const [index, choose] = useState(2)
   const move = (d) => choose((index + d + looks.length) % looks.length)
   const swipe = useSwipe(move)
-  const [title, description, angle, icon] = looks[index]
-  const service = services.find((s) => s.icon === icon)
+  const [title, image, description, icon] = looks[index]
   return (
-    <section id="looks" {...swipe}>
+    <section id="looks" className="lookbook" {...swipe}>
       <div className="wrap">
-        <div className="kicker">The lookbook</div>
-        <h2>Signature styles</h2>
-        <div className="mirror">
-          <Portrait index={angle} />
-          {[-1, 1].map((d) => {
-            const next = looks[(index + d + looks.length) % looks.length]
-            return (
-              <button className={'glass ' + (d < 0 ? 'before' : 'after')} key={d} onClick={() => move(d)}>
-                <img loading="lazy" src={'/look/portrait' + next[2] + '.webp'} alt="" />
-                {next[0]}
-                <small>{d < 0 ? '← Previous' : 'Next →'}</small>
-              </button>
-            )
-          })}
+        <div className="styles">
+          <div className="kicker">The Aurélle lookbook</div>
+          <h2>
+            Find your <em>look</em>
+          </h2>
+          {looks.map(([name, photo], i) => (
+            <button key={name} aria-label={name} aria-pressed={i === index} onClick={() => choose(i)}>
+              <img src={'/aurelle/' + photo + '.webp'} alt="" loading="lazy" />
+              <span>{name}</span>
+              <small>0{i + 1}</small>
+            </button>
+          ))}
         </div>
-        <div className="choice" aria-live="polite">
+        <div className="mirror" aria-live="polite">
+          <div key={image} className="gilded">
+            <img src={'/aurelle/' + image + '.webp'} alt={title} loading="lazy" />
+          </div>
+          {[-1, 1].map((d) => (
+            <Arrow key={d} dir={d} action={move} label="look" />
+          ))}
           <h3>{title}</h3>
           <p>{description}</p>
-          <Book service={service}>{service?.price ? 'Book · ' + service.price : 'Book Now'}</Book>
+          <Book service={services.find((s) => s.icon === icon)}>Book this look</Book>
         </div>
       </div>
     </section>
   )
 }
 
+const rooms = ['mirror', 'reception', 'wash', 'lounge']
+const captions = ['The styling chair', 'A warm welcome', 'The wash ritual', 'The lounge']
 function Gallery({ content }) {
-  const photos = usePhotos()
   const [index, select] = useState(0)
   const dialog = useRef()
-  const images = Object.entries(photos).map(([key, p], i) => ({
-    ...p,
-    url: p.url && p.url !== DEFAULT_PHOTOS[key].url ? p.url : '/look/studio' + i + '.webp',
-  }))
-  const move = (d) => select((i) => (i + d + images.length) % images.length)
+  const move = (d) => select((i) => (i + d + rooms.length) % rooms.length)
   const swipe = useSwipe(move)
-  const about = content.about
+  const text = content.spaceShowcase.flatMap((group) => group.items)
   return (
-    <section className="paper">
-      <div className="wrap">
-        <div id="about" className="pair">
-          <img src={images[1].url} loading="lazy" alt={images[1].title} />
-          <div>
-            <div className="kicker">{about.eyebrow}</div>
-            <h2>{about.title}</h2>
-            <p>{about.lead}</p>
-            <p>{about.body}</p>
-            <Book />
-          </div>
-        </div>
-        <div id="gallery">
-          <h2>Inside the salon</h2>
-          <div className="photos">
-            {images.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  select(i)
-                  dialog.current.showModal()
-                }}
-              >
-                <img src={p.url} alt={p.title} loading="lazy" />
-                <span>{p.tag}</span>
-              </button>
-            ))}
-          </div>
-          <dialog
-            ref={dialog}
-            aria-label="Studio photographs"
-            {...swipe}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') move(1)
-              if (e.key === 'ArrowLeft') move(-1)
+    <section id="gallery" className="paper">
+      <div className="kicker">Studio inspiration</div>
+      <h2>
+        The Aurélle <em>moodboard</em>
+      </h2>
+      <div className="photos">
+        {rooms.map((photo, i) => (
+          <button
+            key={photo}
+            onClick={() => {
+              select(i)
+              dialog.current.showModal()
             }}
           >
-            <button className="close" aria-label="Close photo" onClick={() => dialog.current.close()}>
-              ×
-            </button>
-            <img src={images[index].url} alt={images[index].title} />
-            {images[index].title}
-            {[-1, 1].map((d) => (
-              <Arrow key={d} dir={d} label="photo" action={move} />
-            ))}
-          </dialog>
-        </div>
+            <img src={'/aurelle/' + photo + '.webp'} alt={captions[i]} loading="lazy" />
+            <span>
+              {captions[i]} <b>↗</b>
+            </span>
+          </button>
+        ))}
       </div>
+      <dialog
+        ref={dialog}
+        aria-label="Studio inspiration"
+        {...swipe}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') move(1)
+          if (e.key === 'ArrowLeft') move(-1)
+        }}
+      >
+        <button className="close" aria-label="Close photo" onClick={() => dialog.current.close()}>
+          ×
+        </button>
+        <img src={'/aurelle/' + rooms[index] + '.webp'} alt={captions[index]} />
+        <h3>{captions[index]}</h3>
+        <p>{text[[0, 2, 1, 3][index]]?.description}</p>
+        {[-1, 1].map((d) => (
+          <Arrow key={d} dir={d} label="photo" action={move} />
+        ))}
+      </dialog>
     </section>
   )
 }
@@ -122,91 +112,127 @@ function Reviews() {
     return () => clearInterval(timer)
   }, [pause, reviews.length])
   const current = reviews[index] || reviews[0]
+  const swipe = useSwipe((d) => select((index + d + reviews.length) % reviews.length))
   return (
     <section id="testimonials" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}>
-      <div className="kicker">Client reviews</div>
-      <blockquote key={current.id}>“{current.quote}”</blockquote>
-      <div>
-        {current.name} · {current.role}
+      <div className="wrap">
+        <div>
+          <div className="kicker">Client reviews</div>
+          <h2>
+            From the <em>chair</em>
+          </h2>
+          <ReviewForm />
+        </div>
+        <div className="quote" {...swipe}>
+          <blockquote key={current.id}>“{current.quote}”</blockquote>
+          <strong>{current.name}</strong>
+          <span>{current.role}</span>
+          <Dots items={reviews} label="Review" index={index} choose={select} />
+        </div>
       </div>
-      <Dots items={reviews} label="Review" index={index} choose={select} />
-      <ReviewForm />
     </section>
   )
 }
 
-function Menu({ content }) {
-  const [category, setCategory] = useState(0)
-  const groups = [...content.showcase, ...content.spaceShowcase].filter((g) => g.items?.length)
-  const items = groups[category]?.items || groups[0]?.items
-  const [active, setActive] = useState(0)
+function Guide({ content, services }) {
+  const [index, select] = useState(0)
+  const groups = content.showcase.filter((g) => g.items?.length)
+  const items = groups[index]?.items || groups[0]?.items
   if (!items) return null
-  const item = items[active] || items[0]
-  const studio = category - content.showcase.length
-  const fallback =
-    studio >= 0
-      ? '/look/studio' + ([1, 2, 5, 0][studio] ?? 1) + '.webp'
-      : treatment([0, 2, 3, 4][category] ?? 1)
-  const defaultUrl = DEFAULT_CONTENT.spaceShowcase[studio]?.items[0]?.imageUrl
+  const image = ['blowout', 'facial', 'nails', 'bride'][index] || 'spa'
+  const icon = ['scissors', 'sparkle', 'hand', 'crown'][index]
   return (
-    <div className="wrap menu">
-      <h2>Explore the studio</h2>
-      <div className="categories">
-        {groups.map((g, i) => (
-          <button
-            key={i}
-            aria-pressed={category === i}
-            onClick={() => {
-              setCategory(i)
-              setActive(0)
-            }}
-          >
-            {g.items[0].title}
-          </button>
-        ))}
-      </div>
-      <div className="pair">
-        <img
-          loading="lazy"
-          src={item.imageUrl && item.imageUrl !== defaultUrl ? item.imageUrl : fallback}
-          alt={item.title}
-        />
+    <section className="guide paper" id="guide">
+      <div className="wrap">
+        <div className="guidePhoto">
+          <img key={image} loading="lazy" src={'/aurelle/' + image + '.webp'} alt={items[0].title} />
+        </div>
         <div>
-          {items.map((it, i) => (
-            <div className="entry" key={i}>
-              <button aria-expanded={i === active} onClick={() => setActive(i)}>
-                {it.title}
-                <span>{i === active ? '−' : '+'}</span>
+          <div className="kicker">Treatment guide</div>
+          <h2>
+            In the <em>details</em>
+          </h2>
+          <div className="categories">
+            {groups.map((g, i) => (
+              <button key={i} aria-pressed={index === i} onClick={() => select(i)}>
+                {['Hair', 'Skin', 'Nails', 'Bridal'][i] || g.items[0].title}
               </button>
-              {i === active && <p>{it.description}</p>}
-            </div>
-          ))}
+            ))}
+          </div>
+          <div key={index}>
+            <p>{items[0].description}</p>
+            {items.slice(1).map((item, i) => (
+              <details name="guide" key={i}>
+                <summary>{item.title}</summary>
+                <p>{item.description}</p>
+              </details>
+            ))}
+          </div>
+          <Book service={services.find((s) => s.icon === icon)}>Plan a visit</Book>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 export default function Home(props) {
-  const { content } = props
+  const { content, services } = props
   return (
     <>
-      <Hero hero={content.hero} />
+      <Hero />
       <Services {...props} />
-      <Looks services={props.services} />
-      <div className="paper">
-        <Menu content={content} />
-      </div>
+      <Looks services={services} />
+      <Guide {...props} />
+      <section className="bridal">
+        <img
+          src="/aurelle/atelier.webp"
+          loading="lazy"
+          alt="Stylist pinning gold flowers into a bride’s hair"
+        />
+        <div className="wrap">
+          <div className="kicker">Aurélle Bridal</div>
+          <h2>
+            From the trial
+            <br />
+            to the <em>final pin.</em>
+          </h2>
+          <p>
+            Bring your jewellery, your outfit and a few ideas. We’ll find a look that feels like you, from the
+            first photograph to the last dance.
+          </p>
+          <Book service={services.find((s) => s.icon === 'crown')}>Plan my bridal look</Book>
+        </div>
+      </section>
+      <section id="about" className="paper">
+        <div className="wrap">
+          <div>
+            <div className="kicker">{content.about.eyebrow}</div>
+            <h2>{content.about.title}</h2>
+          </div>
+          <div>
+            <p>{content.about.lead}</p>
+            <p>{content.about.body}</p>
+          </div>
+        </div>
+      </section>
       <Gallery content={content} />
       <Reviews />
       <section className="paper" id="faq">
         <div className="wrap">
-          <h2>Before your visit</h2>
-          {content.faq.map((item, i) => (
-            <details className="entry" key={i}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
+          <div>
+            <div className="kicker">Questions &amp; answers</div>
+            <h2>
+              Before <em>your visit</em>
+            </h2>
+            <img src="/aurelle/brush.webp" alt="" loading="lazy" />
+          </div>
+          <div>
+            {content.faq.map((item, i) => (
+              <details name="faq" key={i}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
       <Contact />
