@@ -5,7 +5,7 @@ export const DEFAULT_CONTENT = {
     headline2: 'becomes a',
     headline3: 'signature look.',
     subtext:
-      'Looks Saloon blends award-winning stylists, luxury skincare rituals, and a calm, elevated space — so you leave looking, and feeling, like the best version of yourself.',
+      'Aurélle Hair & Beauty blends award-winning stylists, luxury skincare rituals, and a calm, elevated space — so you leave looking, and feeling, like the best version of yourself.',
     ratingValue: '4.5',
     reviewCount: '124',
     bookingBadgeTitle: 'Now Booking',
@@ -13,11 +13,9 @@ export const DEFAULT_CONTENT = {
   },
   about: {
     eyebrow: 'Our Story',
-    title: 'Crafted for confidence, refined by experience.',
-    lead:
-      "Looks Saloon is Hanumangarh's trusted destination for hair, skin, and beauty. What began as a small studio is now a full-service atelier — built on precision technique, premium products, and a genuine love for making people feel extraordinary.",
-    body:
-      "Every service starts with a conversation. Our stylists and therapists take the time to understand your features, your lifestyle, and your goals — then craft a look that's unmistakably yours.",
+    title: 'A little time for you.',
+    lead: 'At Aurélle in Hanumangarh, we start by asking how you wear your hair, what your mornings look like and how much time you want to spend styling it.',
+    body: 'Bring a photo or come in with a question. From a change of colour to your bridal trial, we’ll talk through the options together.',
   },
   showcase: [
     {
@@ -63,17 +61,20 @@ export const DEFAULT_CONTENT = {
         },
         {
           title: 'Glow Facials',
-          description: 'Brightening, hydrating facials customized to your skin, leaving you radiant for days.',
+          description:
+            'Brightening, hydrating facials customized to your skin, leaving you radiant for days.',
           imageUrl: '',
         },
         {
           title: 'Anti-Aging Rituals',
-          description: "Collagen-boosting treatments that firm, smooth, and restore your skin's natural glow.",
+          description:
+            "Collagen-boosting treatments that firm, smooth, and restore your skin's natural glow.",
           imageUrl: '',
         },
         {
           title: 'Hydra Facials',
-          description: "Deep hydration infused into every layer of skin, for a plump, dewy finish that lasts.",
+          description:
+            'Deep hydration infused into every layer of skin, for a plump, dewy finish that lasts.',
           imageUrl: '',
         },
         {
@@ -110,7 +111,8 @@ export const DEFAULT_CONTENT = {
         },
         {
           title: 'Nail Repair & Strengthening',
-          description: "Restorative treatments for brittle or damaged nails, building strength back in with every visit.",
+          description:
+            'Restorative treatments for brittle or damaged nails, building strength back in with every visit.',
           imageUrl: '',
         },
       ],
@@ -156,13 +158,15 @@ export const DEFAULT_CONTENT = {
           title: 'The Style Bar',
           description:
             'Our styling stations are arranged for natural light and easy conversation, so every appointment feels unhurried.',
-          imageUrl: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80',
+          imageUrl:
+            'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80',
         },
         {
           title: 'Wash & Relax Ritual',
           description:
             'A dedicated wash station designed for one thing: helping you unwind before the real work begins.',
-          imageUrl: 'https://images.unsplash.com/photo-1519415510236-718bdfcd89c1?auto=format&fit=crop&w=1200&q=80',
+          imageUrl:
+            'https://images.unsplash.com/photo-1519415510236-718bdfcd89c1?auto=format&fit=crop&w=1200&q=80',
         },
       ],
     },
@@ -172,12 +176,14 @@ export const DEFAULT_CONTENT = {
           title: 'A Warm Welcome',
           description:
             'From the moment you walk in, our front desk team is ready to make you feel like a regular, even on your first visit.',
-          imageUrl: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80',
+          imageUrl:
+            'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80',
         },
         {
           title: 'Effortless to Find',
           description: 'Right in Gaandhi Nagar, Hanumangarh — easy to spot, easy to reach, easy to visit.',
-          imageUrl: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=1200&q=80',
+          imageUrl:
+            'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=1200&q=80',
         },
       ],
     },

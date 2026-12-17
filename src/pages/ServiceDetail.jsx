@@ -11,7 +11,7 @@ export default function ServiceDetail({ services, toggle, saved }) {
           <div className="pair">
             <ServicePhoto service={service} />
             <div>
-              <div className="kicker">Looks Saloon</div>
+              <div className="kicker">Aurélle Hair &amp; Beauty</div>
               <h1>{service.name}</h1>
               <p>{service.description}</p>
               <h3>{service.price}</h3>

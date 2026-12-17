@@ -10,6 +10,17 @@ function normalizeShowcase(rawShowcase) {
   return rawShowcase.map((section) => (Array.isArray(section.items) ? section : { items: [section] }))
 }
 
+function studioCopy(section) {
+  return Object.fromEntries(
+    Object.entries(section ?? {}).map(([key, value]) => [
+      key,
+      typeof value === 'string' && !value.startsWith('http')
+        ? value.replace(/\bLooks Salo{1,2}n\b/gi, 'Aurélle Hair & Beauty')
+        : value,
+    ]),
+  )
+}
+
 export function useContent() {
   const [content, setContent] = useState(DEFAULT_CONTENT)
 
@@ -18,15 +29,16 @@ export function useContent() {
 
     const unsubscribe = onSnapshot(doc(db, 'settings', 'content'), (snap) => {
       const data = snap.exists() ? snap.data() : {}
-      const rawShowcase = Array.isArray(data.showcase) && data.showcase.length > 0 ? data.showcase : DEFAULT_CONTENT.showcase
+      const rawShowcase =
+        Array.isArray(data.showcase) && data.showcase.length > 0 ? data.showcase : DEFAULT_CONTENT.showcase
       const rawSpaceShowcase =
         Array.isArray(data.spaceShowcase) && data.spaceShowcase.length > 0
           ? data.spaceShowcase
           : DEFAULT_CONTENT.spaceShowcase
       setContent({
-        hero: { ...DEFAULT_CONTENT.hero, ...(data.hero || {}) },
-        about: { ...DEFAULT_CONTENT.about, ...(data.about || {}) },
-        faq: Array.isArray(data.faq) && data.faq.length > 0 ? data.faq : DEFAULT_CONTENT.faq,
+        hero: { ...DEFAULT_CONTENT.hero, ...studioCopy(data.hero) },
+        about: { ...DEFAULT_CONTENT.about, ...studioCopy(data.about) },
+        faq: Array.isArray(data.faq) && data.faq.length > 0 ? data.faq.map(studioCopy) : DEFAULT_CONTENT.faq,
         showcase: normalizeShowcase(rawShowcase),
         spaceShowcase: normalizeShowcase(rawSpaceShowcase),
       })

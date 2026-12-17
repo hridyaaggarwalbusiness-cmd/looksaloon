@@ -76,7 +76,7 @@ function Contact() {
           <p className="eyebrow">
             <span className="eyebrow-line" /> Get In Touch
           </p>
-          <h2 className="section-title">Reserve your chair today.</h2>
+          <h2 className="section-title">Book your visit.</h2>
           <p className="section-sub">
             Tell us what you have in mind and our front desk will confirm your slot within the day.
           </p>
@@ -163,7 +163,7 @@ function Contact() {
 
           <div className="contact-map">
             <iframe
-              title="Looks Saloon location map"
+              title="Aurélle location map"
               src="https://www.google.com/maps?q=29.619166666667,74.289380555556&z=16&output=embed"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -203,7 +203,7 @@ function Contact() {
                     type="tel"
                     name="phone"
                     placeholder="Your Mobile Number"
-                    pattern="(\+91[\s-]?)?[6-9]\d{9}"
+                    pattern="(\+91[\s\-]?)?[6-9]\d{9}"
                     title="Enter a valid 10-digit Indian mobile number"
                     required
                   />

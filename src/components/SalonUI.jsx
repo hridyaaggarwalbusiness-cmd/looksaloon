@@ -4,7 +4,7 @@ import { BOOKING_SERVICE_EVENT, BOOKING_SERVICE_STORAGE_KEY } from '../bookingSe
 export function Brand() {
   return (
     <Link to="/#home" className="brand">
-      LOOKS<span>Saloon</span>
+      AURÉLLE<span>Hair &amp; Beauty</span>
     </Link>
   )
 }

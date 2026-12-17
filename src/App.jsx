@@ -11,7 +11,7 @@ import QuickActions from './components/QuickActions'
 const links = {
   home: 'Home',
   services: 'Services',
-  looks: 'Looks',
+  looks: 'Lookbook',
   gallery: 'Gallery',
   about: 'About',
   testimonials: 'Reviews',
@@ -43,7 +43,7 @@ function Studio() {
   useEffect(() => {
     setMenu(false)
     const id = location.hash.slice(1)
-    if (!id) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!id || id === 'home') window.scrollTo({ top: 0, behavior: 'instant' })
     else document.getElementById(id)?.scrollIntoView()
   }, [location])
   useEffect(() => {
@@ -59,7 +59,7 @@ function Studio() {
       <header>
         <div className="bar">
           <Brand />
-          <nav id="navigation" className={menu ? 'open' : ''}>
+          <nav aria-label="Main" id="navigation" className={menu ? 'open' : ''}>
             {Object.entries(links).map(([id, title]) => (
               <Link key={id} onClick={() => setMenu(false)} to={'/#' + id}>
                 {title}
@@ -92,11 +92,17 @@ function Studio() {
       <footer>
         <Brand />
         <div>
+          {settings.hours}
+          <br />
           {settings.address}
           <br />
           <a href={'tel:' + settings.phone}>{settings.phone}</a>
         </div>
-        <Link to="/#home">Back to top ↑</Link>
+        <div className="footer-links">
+          <Link to="/#services">Services</Link>
+          <Link to="/#contact">Book a visit</Link>
+          <Link to="/#home">Back to top ↑</Link>
+        </div>
       </footer>
       <QuickActions />
     </>

@@ -1,6 +1,6 @@
 {
-  "name": "Looks Saloon",
-  "short_name": "Looks Saloon",
+  "name": "Aurélle Hair & Beauty",
+  "short_name": "Aurélle",
   "description": "Premium hair, skin, and beauty studio in Gaandhi Nagar, Hanumangarh.",
   "start_url": "/",
   "display": "standalone",
@@ -8,16 +8,9 @@
   "theme_color": "#17110d",
   "icons": [
     {
-      "src": "https://imagur.org/wp-content/uploads/2026/07/ChatGPT-Image-Jul-12-2026-12_53_01-PM-1.png",
+      "src": "/aurelle.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://imagur.org/wp-content/uploads/2026/07/ChatGPT-Image-Jul-12-2026-12_53_01-PM-1.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
