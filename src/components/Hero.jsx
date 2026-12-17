@@ -3,8 +3,9 @@ import { useLocation } from 'react-router-dom'
 import { DEFAULT_CONTENT } from '../content'
 import { Book, Arrow, Dots, useSwipe } from './SalonUI'
 
-// Optional square, tightly keyframed MP4. Keep stills available while seeking or offline.
-const film = import.meta.env.VITE_HERO_VIDEO_URL
+const customFilm = import.meta.env.VITE_HERO_VIDEO_URL
+const film = customFilm || '/look/bridal-turn.mp4'
+const motionQuery = '(prefers-reduced-motion: reduce)'
 const angles = ['Glossy chestnut waves', 'Caramel balayage', 'Side profile', 'Low bridal bun', 'Bridal updo']
 export function Portrait({ index }) {
   return (
@@ -34,46 +35,59 @@ export default function Hero({ hero }) {
       ? 'Hair, skin and bridal artistry in the heart of Hanumangarh.'
       : hero.subtext
   const [index, setIndex] = useState(0)
+  const [reduced, setReduced] = useState(() => matchMedia(motionQuery).matches)
+  const [failed, setFailed] = useState(false)
   const player = useRef(null)
   const fraction = useRef(0)
   function seek(value) {
     fraction.current = value
     const video = player.current
     if (video && video.seekable.length && Number.isFinite(video.duration) && !video.seeking && !video.error) {
-      const time = value * Math.max(0, video.duration - 0.04)
-      if (Math.abs(video.currentTime - time) > 0.025) video.currentTime = time
+      // Target the middle of the last frame at full scroll, never the end-of-stream marker.
+      const time = Math.min(value * video.duration, Math.max(0, video.duration - 1 / 60))
+      if (Math.abs(video.currentTime - time) > 0.005) video.currentTime = time
     }
   }
   function choose(i) {
+    if (player.current) {
+      const el = root.current
+      const distance = el.offsetHeight - el.firstElementChild.offsetHeight
+      const start = el.offsetTop - document.querySelector('header').offsetHeight
+      window.scrollTo({ top: start + (distance * i) / (angles.length - 1), behavior: 'smooth' })
+      return
+    }
     setIndex(i)
-    seek(i / (angles.length - 1))
   }
   const move = (d) => choose((index + d + angles.length) % angles.length)
   const swipe = useSwipe(move)
   useEffect(() => {
-    const el = root.current,
-      reduce = matchMedia('(prefers-reduced-motion: reduce)')
-    let last = -1,
-      previous = -1
+    const reduce = matchMedia(motionQuery)
+    const change = () => setReduced(reduce.matches)
+    reduce.addEventListener('change', change)
+    return () => reduce.removeEventListener('change', change)
+  }, [])
+  useEffect(() => {
+    if (reduced) return
+    const el = root.current
+    let previous = -1
     function scroll() {
-      if (reduce.matches) return
       const distance = el.offsetHeight - el.firstElementChild.offsetHeight
       const y = window.scrollY - el.offsetTop + document.querySelector('header').offsetHeight
       const progress = Math.min(1, Math.max(0, y / Math.max(1, distance)))
       if (progress === previous) return
       previous = progress
       seek(progress)
-      const step = Math.round(progress * (angles.length - 1))
-      if (step !== last) {
-        last = step
-        setIndex(step)
-      }
+      setIndex(Math.round(progress * (angles.length - 1)))
       el.style.setProperty('--drift', progress * 60 + 'px')
     }
     scroll()
     window.addEventListener('scroll', scroll, { passive: true })
-    return () => window.removeEventListener('scroll', scroll)
-  }, [])
+    window.addEventListener('resize', scroll)
+    return () => {
+      window.removeEventListener('scroll', scroll)
+      window.removeEventListener('resize', scroll)
+    }
+  }, [reduced])
   function track(e) {
     if (e.pointerType !== 'mouse') return
     const style = root.current.style
@@ -85,24 +99,21 @@ export default function Hero({ hero }) {
       <div className="pin">
         <div className="stage" {...swipe} onPointerMove={track}>
           <div className="scene">
-            <Portrait index={index} />
-            {film && (
+            {reduced || failed ? (
+              <Portrait index={index} />
+            ) : (
               <video
-                className="portrait film"
+                className={customFilm ? 'portrait' : 'portrait film'}
                 ref={player}
+                poster={customFilm ? undefined : '/look/bridal-turn.webp'}
                 muted
                 playsInline
                 preload="auto"
                 aria-hidden="true"
                 onLoadedMetadata={() => seek(fraction.current)}
                 onSeeked={() => seek(fraction.current)}
-                onCanPlay={(e) => {
-                  if (e.currentTarget.seekable.length) {
-                    e.currentTarget.classList.add('ready')
-                    seek(fraction.current)
-                  }
-                }}
-                onError={(e) => e.currentTarget.classList.remove('ready')}
+                onCanPlay={() => seek(fraction.current)}
+                onError={() => setFailed(true)}
                 src={film}
               />
             )}
